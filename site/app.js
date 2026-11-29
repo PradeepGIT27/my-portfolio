@@ -1,83 +1,325 @@
 (function () {
-  const C = window.CONFIG;
-  if (!C) return;
+  const initialConfig = window.CONFIG;
+  if (!initialConfig) return;
 
-  document.documentElement.style.setProperty("--accent", C.accent || "#ff9a4d");
+  let activeEmail = initialConfig.contact?.email || "";
 
-  // Populate DOM from config.js
-  document.getElementById("loader-name").textContent = C.name.toUpperCase();
-  document.getElementById("nav-brand").textContent = (C.brand || "PORTFOLIO").toUpperCase();
-  document.getElementById("intro-first").textContent = C.firstName.toUpperCase();
-  document.getElementById("intro-last").textContent = C.lastName.toUpperCase();
-  document.getElementById("intro-role").textContent = C.role;
-  document.getElementById("intro-status").textContent = C.status;
+  function sanitizeUrl(url) {
+    if (typeof url !== "string") return "";
+    const trimmed = url.trim();
+    if (!trimmed) return "";
+    if (/^(https?:\/\/|mailto:|tel:|media\/)/i.test(trimmed)) return trimmed;
+    return "";
+  }
 
-  document.getElementById("about-eyebrow").textContent = C.about.eyebrow;
-  document.getElementById("about-title").textContent = C.about.title;
-  document.getElementById("about-bio").textContent = C.about.bio;
-  const statsEl = document.getElementById("about-stats");
-  statsEl.innerHTML = C.about.stats
-    .map((s) => `<div><div class="stat-val">${s.value}</div><div class="stat-lbl">${s.label}</div></div>`)
-    .join("");
+  function makeIconImg(src, className) {
+    const safeSrc = sanitizeUrl(src);
+    if (!safeSrc) return null;
+    const img = document.createElement("img");
+    img.className = className;
+    img.src = safeSrc;
+    img.alt = "";
+    img.decoding = "async";
+    img.addEventListener("error", () => {
+      const parent = img.parentElement;
+      img.remove();
+      if (parent) parent.classList.remove("has-icon");
+    });
+    return img;
+  }
 
-  if (C.skillsEyebrow) document.getElementById("skills-eyebrow").textContent = C.skillsEyebrow;
-  if (C.skillsTitle) document.getElementById("skills-title").textContent = C.skillsTitle;
-  const skillsEl = document.getElementById("skills-list");
-  C.skills.forEach((sk, i) => {
+  function renderSkills(C) {
+    if (C.skillsEyebrow) document.getElementById("skills-eyebrow").textContent = C.skillsEyebrow;
+    if (C.skillsTitle) document.getElementById("skills-title").textContent = C.skillsTitle;
+
+    const skillsEl = document.getElementById("skills-list");
+    skillsEl.innerHTML = "";
+
+    (C.skills || []).forEach((sk, i) => {
+      const name = typeof sk === "string" ? sk.trim() : (sk?.name || "").trim();
+      const image = typeof sk === "object" && sk ? (sk.image || "").trim() : "";
+      if (!name) return;
+
+      const span = document.createElement("span");
+      span.className = "skill-chip";
+      span.style.transitionDelay = `${i * 22}ms`;
+
+      const icon = makeIconImg(image, "skill-icon");
+      if (icon) {
+        span.classList.add("has-icon");
+        span.appendChild(icon);
+      }
+
+      const label = document.createElement("span");
+      label.textContent = name;
+      span.appendChild(label);
+      skillsEl.appendChild(span);
+    });
+  }
+
+  function makeStoreButton(href, iconSrc, text) {
+    const safeHref = sanitizeUrl(href);
+    if (!safeHref) return null;
+    const a = document.createElement("a");
+    a.className = "store-btn";
+    a.href = safeHref;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+
+    const icon = makeIconImg(iconSrc, "store-icon");
+    if (icon) a.appendChild(icon);
+
     const span = document.createElement("span");
-    span.className = "skill-chip";
-    span.style.transitionDelay = `${i * 22}ms`;
-    span.textContent = sk;
-    skillsEl.appendChild(span);
-  });
+    span.textContent = `${text} ↗`;
+    a.appendChild(span);
+    return a;
+  }
 
-  if (C.workEyebrow) document.getElementById("work-eyebrow").textContent = C.workEyebrow;
-  const workEl = document.getElementById("work-cards");
-  C.projects.forEach((p, i) => {
-    const el = document.createElement(p.link ? "a" : "div");
-    el.className = "work-card";
-    if (p.link) {
-      el.href = p.link;
-      el.target = "_blank";
-      el.rel = "noopener noreferrer";
+  function renderProjects(C) {
+    if (C.workEyebrow) document.getElementById("work-eyebrow").textContent = C.workEyebrow;
+    const workEl = document.getElementById("work-cards");
+    workEl.innerHTML = "";
+
+    (C.projects || []).forEach((p, i) => {
+      const title = (p.name || p.title || "").trim();
+      if (!title) return;
+
+      const card = document.createElement("div");
+      card.className = "work-card";
+      card.style.transitionDelay = `${i * 90}ms`;
+
+      const header = document.createElement("div");
+      header.className = "work-header";
+
+      const titleEl = document.createElement("div");
+      titleEl.className = "work-title";
+      titleEl.textContent = title;
+
+      const idxEl = document.createElement("span");
+      idxEl.className = "work-index";
+      idxEl.textContent = String(i + 1).padStart(2, "0");
+
+      header.append(titleEl, idxEl);
+      card.appendChild(header);
+
+      const tech = (p.tech || "").trim();
+      if (tech) {
+        const techEl = document.createElement("div");
+        techEl.className = "work-tech";
+        techEl.textContent = tech;
+        card.appendChild(techEl);
+      }
+
+      const overview = (p.over_view || p.overview || p.description || "").trim();
+      if (overview) {
+        const block = document.createElement("div");
+        block.className = "work-block";
+
+        const lbl = document.createElement("div");
+        lbl.className = "work-label";
+        lbl.textContent = "Overview";
+
+        const body = document.createElement("p");
+        body.className = "work-desc";
+        body.textContent = overview;
+
+        block.append(lbl, body);
+        card.appendChild(block);
+      }
+
+      const impact = (p.project_impact || p.impact || "").trim();
+      if (impact) {
+        const block = document.createElement("div");
+        block.className = "work-block";
+
+        const lbl = document.createElement("div");
+        lbl.className = "work-label";
+        lbl.textContent = "Project Impact";
+
+        const body = document.createElement("p");
+        body.className = "work-desc";
+        body.textContent = impact;
+
+        block.append(lbl, body);
+        card.appendChild(block);
+      }
+
+      const playBtn = makeStoreButton(p.play_store, C.playStoreImage, "Play Store");
+      const appBtn = makeStoreButton(p.app_store, C.appStoreImage, "App Store");
+      const genericBtn = (!playBtn && !appBtn && p.link) ? makeStoreButton(p.link, "", "View Project") : null;
+
+      if (playBtn || appBtn || genericBtn) {
+        const linksRow = document.createElement("div");
+        linksRow.className = "work-links";
+        if (playBtn) linksRow.appendChild(playBtn);
+        if (appBtn) linksRow.appendChild(appBtn);
+        if (genericBtn) linksRow.appendChild(genericBtn);
+        card.appendChild(linksRow);
+      }
+
+      workEl.appendChild(card);
+    });
+  }
+
+  function renderResume(C) {
+    const resume = C.resume || {};
+    document.getElementById("resume-eyebrow").textContent = resume.eyebrow || "04 — WORK EXPERIENCE & RESUME";
+
+    const expEl = document.getElementById("resume-exp");
+    expEl.innerHTML = "";
+    (resume.experience || []).forEach((e) => {
+      const item = document.createElement("div");
+      item.className = "paper-item";
+
+      const roleEl = document.createElement("div");
+      roleEl.className = "paper-role";
+      roleEl.textContent = e.role || "";
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "paper-meta";
+      metaEl.textContent = [e.company, e.period, e.location].filter(Boolean).join(" • ");
+
+      item.append(roleEl, metaEl);
+      expEl.appendChild(item);
+    });
+
+    const eduEl = document.getElementById("resume-edu");
+    eduEl.innerHTML = "";
+    (resume.education || []).forEach((e) => {
+      const item = document.createElement("div");
+      item.className = "paper-item";
+
+      const degEl = document.createElement("div");
+      degEl.className = "paper-role";
+      degEl.textContent = e.degree || "";
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "paper-meta";
+      metaEl.textContent = [e.school, e.period].filter(Boolean).join(" • ");
+
+      item.append(degEl, metaEl);
+      eduEl.appendChild(item);
+    });
+
+    const dlBtn = document.getElementById("resume-download");
+    const safeFile = sanitizeUrl(resume.file) || "media/resume.pdf";
+    dlBtn.href = safeFile;
+    if (/^https?:\/\//i.test(safeFile)) {
+      dlBtn.removeAttribute("download");
+      dlBtn.target = "_blank";
+      dlBtn.rel = "noopener noreferrer";
+    } else {
+      dlBtn.setAttribute("download", "");
+      dlBtn.removeAttribute("target");
+      dlBtn.removeAttribute("rel");
     }
-    el.style.transitionDelay = `${i * 100}ms`;
-    const num = String(i + 1).padStart(2, "0");
-    el.innerHTML = `
-      <div class="work-header">
-        <div class="work-title">${p.title}</div>
-        <span class="work-index">${num}</span>
-      </div>
-      <div class="work-tech">${p.tech}</div>
-      <p class="work-desc">${p.description}</p>
-    `;
-    workEl.appendChild(el);
-  });
+  }
 
-  document.getElementById("resume-eyebrow").textContent = C.resume.eyebrow;
-  document.getElementById("resume-exp").innerHTML = C.resume.experience
-    .map((e) => `<div class="paper-item"><div class="paper-role">${e.role}</div><div class="paper-meta">${e.company} • ${e.period}</div></div>`)
-    .join("");
-  document.getElementById("resume-edu").innerHTML = C.resume.education
-    .map((e) => `<div class="paper-item"><div class="paper-role">${e.degree}</div><div class="paper-meta">${e.school} • ${e.period}</div></div>`)
-    .join("");
-  document.getElementById("resume-download").href = C.resume.file;
+  function renderContact(C) {
+    const contact = C.contact || {};
+    document.getElementById("contact-eyebrow").textContent = contact.eyebrow || "05 — CONTACT & REFERENCE";
+    document.getElementById("contact-h1").textContent = contact.headlineLine1 || "LET'S BUILD SOMETHING";
+    document.getElementById("contact-h2").textContent = contact.headlineLine2 || "TOGETHER.";
 
-  document.getElementById("contact-eyebrow").textContent = C.contact.eyebrow;
-  document.getElementById("contact-h1").textContent = C.contact.headlineLine1;
-  document.getElementById("contact-h2").textContent = C.contact.headlineLine2;
-  const emailEl = document.getElementById("contact-email");
-  emailEl.textContent = C.contact.email;
-  emailEl.href = `mailto:${C.contact.email}`;
-  document.getElementById("contact-links").innerHTML = C.contact.links
-    .map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`)
-    .join("");
+    activeEmail = (contact.email || "").trim();
+    const emailEl = document.getElementById("contact-email");
+    emailEl.textContent = activeEmail;
+    emailEl.href = activeEmail ? `mailto:${activeEmail}` : "#";
+
+    const metaEl = document.getElementById("contact-meta");
+    metaEl.innerHTML = "";
+    if (contact.mobile) {
+      const tel = document.createElement("a");
+      tel.className = "contact-meta-pill";
+      tel.href = `tel:${contact.mobile.replace(/[^+\d]/g, "")}`;
+      tel.textContent = `Phone: ${contact.mobile}`;
+      metaEl.appendChild(tel);
+    }
+    if (contact.address) {
+      const loc = document.createElement("span");
+      loc.className = "contact-meta-pill";
+      loc.textContent = `Location: ${contact.address}`;
+      metaEl.appendChild(loc);
+    }
+
+    const linksEl = document.getElementById("contact-links");
+    linksEl.innerHTML = "";
+    (contact.links || []).forEach((l) => {
+      const safeUrl = sanitizeUrl(l.url);
+      if (!safeUrl) return;
+      const a = document.createElement("a");
+      a.href = safeUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+
+      const icon = makeIconImg(l.image, "contact-icon");
+      if (icon) a.appendChild(icon);
+
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = `${l.label || "Link"} ↗`;
+      a.appendChild(labelSpan);
+
+      linksEl.appendChild(a);
+    });
+  }
+
+  function renderPortfolioContent(C) {
+    if (!C) return;
+    document.documentElement.style.setProperty("--accent", C.accent || "#ff9a4d");
+
+    const fullName = (C.name || `${C.firstName || ""} ${C.lastName || ""}`).trim();
+    if (fullName && C.role) {
+      document.title = `${fullName} — ${C.role}`;
+    }
+
+    document.getElementById("loader-name").textContent = fullName.toUpperCase();
+    document.getElementById("nav-brand").textContent = (C.brand || "PORTFOLIO").toUpperCase();
+    document.getElementById("intro-hi").textContent = C.greeting || "Hi, I'm";
+    document.getElementById("intro-first").textContent = (C.firstName || "").toUpperCase();
+    const lastEl = document.getElementById("intro-last");
+    lastEl.textContent = (C.lastName || "").toUpperCase();
+    lastEl.style.display = C.lastName ? "" : "none";
+    document.getElementById("intro-role").textContent = C.role || "";
+    document.getElementById("intro-status").textContent = C.status || "";
+
+    const about = C.about || {};
+    document.getElementById("about-eyebrow").textContent = about.eyebrow || "01 — ABOUT ME";
+    document.getElementById("about-title").textContent = about.title || "";
+    document.getElementById("about-bio").textContent = about.bio || "";
+
+    const statsEl = document.getElementById("about-stats");
+    statsEl.innerHTML = "";
+    (about.stats || []).forEach((s) => {
+      const wrap = document.createElement("div");
+      const val = document.createElement("div");
+      val.className = "stat-val";
+      val.textContent = s.value || "";
+      const lbl = document.createElement("div");
+      lbl.className = "stat-lbl";
+      lbl.textContent = s.label || "";
+      wrap.append(val, lbl);
+      statsEl.appendChild(wrap);
+    });
+
+    renderSkills(C);
+    renderProjects(C);
+    renderResume(C);
+    renderContact(C);
+  }
+
+  window.updatePortfolioContent = function (nextConfig) {
+    window.CONFIG = nextConfig;
+    renderPortfolioContent(nextConfig);
+  };
+
+  renderPortfolioContent(initialConfig);
 
   // Copy email helper
   const copyBtn = document.getElementById("copy-email-btn");
   if (copyBtn && navigator.clipboard) {
     copyBtn.addEventListener("click", () => {
-      navigator.clipboard.writeText(C.contact.email).then(() => {
+      if (!activeEmail) return;
+      navigator.clipboard.writeText(activeEmail).then(() => {
         copyBtn.textContent = "Copied ✓";
         copyBtn.classList.add("copied");
         setTimeout(() => {
@@ -181,7 +423,8 @@
   }, { once: true, passive: true });
 
   // Build scroll spacer height from segments
-  const segments = C.timeline.segments;
+  const timeline = initialConfig.timeline;
+  const segments = timeline.segments;
   const spacer = document.getElementById("scroll-spacer");
   let totalH = 0;
   const segBounds = [];
@@ -231,12 +474,11 @@
 
   function interpShift(t) {
     if (isMobile()) return 0;
-    const kf = C.timeline.desktopShift;
+    const kf = timeline.desktopShift;
     if (t <= kf[0][0]) return kf[0][1];
     for (let i = 1; i < kf.length; i++) {
       if (t <= kf[i][0]) {
         const p = (t - kf[i - 1][0]) / (kf[i][0] - kf[i - 1][0]);
-        // Ease in-out cubic for smooth stage transitions
         const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         return kf[i - 1][1] + (kf[i][1] - kf[i - 1][1]) * ease;
       }
@@ -284,7 +526,6 @@
       }
     }
 
-    // Desktop horizontal video shift + subtle pointer parallax
     const shiftVw = interpShift(smoothTime);
     const px = isMobile() ? 0 : pointer.x * -0.7;
     const py = isMobile() ? 0 : pointer.y * -0.35;
@@ -293,8 +534,7 @@
       stageGlow.style.transform = `translate3d(${(shiftVw * 0.95).toFixed(2)}vw, 0, 0)`;
     }
 
-    // Toggle section visibility & active chapter markers
-    Object.entries(C.timeline.windows).forEach(([key, [s, e]]) => {
+    Object.entries(timeline.windows).forEach(([key, [s, e]]) => {
       const active = smoothTime >= s && smoothTime <= e;
       if (sections[key]) sections[key].classList.toggle("visible", active);
       document
@@ -302,8 +542,7 @@
         .forEach((btn) => btn.classList.toggle("active", active));
     });
 
-    // Resume warm-amber card deployment synced with card release & ember dissolve
-    const [rStart, rEnd] = C.timeline.resumeDrop;
+    const [rStart, rEnd] = timeline.resumeDrop;
     const rRaw = Math.min(1, Math.max(0, (smoothTime - rStart) / Math.max(0.01, rEnd - rStart)));
     const rEase = 1 - Math.pow(1 - rRaw, 3);
     const scale = 0.78 + 0.22 * rEase;
@@ -316,8 +555,7 @@
     resumeCard.style.opacity = `${Math.min(1, Math.max(0.05, rEase * 1.25))}`;
     resumeCard.style.boxShadow = `0 28px 70px rgba(0, 0, 0, 0.85), 0 0 ${(32 + cardGlow * 56).toFixed(0)}px rgba(255, 154, 77, ${(0.12 + cardGlow * 0.34).toFixed(2)}), inset 0 1px 0 rgba(255, 214, 175, 0.14)`;
 
-    // Contact architectural frame draw
-    const [cStart, cEnd] = C.timeline.contactFrame;
+    const [cStart, cEnd] = timeline.contactFrame;
     const cProg = Math.min(1, Math.max(0, (smoothTime - cStart) / Math.max(0.01, cEnd - cStart)));
     contactSvg.style.opacity = cProg > 0.02 ? "1" : "0";
     contactRect.style.strokeDashoffset = rectLen * (1 - cProg);

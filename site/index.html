@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
-  <title>Pradeep Sakthivel — Senior Mobile Engineer (Android &amp; Flutter)</title>
+  <title>Pradeep Sakthivel — Senior Android Engineer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -30,8 +30,8 @@
       <button data-target="home">Home</button>
       <button data-target="about">About</button>
       <button data-target="skills">Skills</button>
-      <button data-target="work">Work</button>
-      <button data-target="resume">Resume</button>
+      <button data-target="work">Projects</button>
+      <button data-target="resume">Experience</button>
       <button data-target="contact">Contact</button>
     </nav>
     <div class="progress-track"><div id="scroll-progress" class="progress-bar"></div></div>
@@ -39,12 +39,12 @@
 
   <!-- Chapter Progress Rail (Desktop) -->
   <aside id="chapter-rail" class="chapter-rail" aria-label="Chapters">
-    <button data-target="home" data-label="00 Home" aria-label="Jump to Home"></button>
-    <button data-target="about" data-label="01 About" aria-label="Jump to About"></button>
-    <button data-target="skills" data-label="02 Skills" aria-label="Jump to Skills"></button>
-    <button data-target="work" data-label="03 Work" aria-label="Jump to Work"></button>
-    <button data-target="resume" data-label="04 Resume" aria-label="Jump to Resume"></button>
-    <button data-target="contact" data-label="05 Contact" aria-label="Jump to Contact"></button>
+    <button data-target="home" data-label="Home" aria-label="Jump to Home"></button>
+    <button data-target="about" data-label="About" aria-label="Jump to About"></button>
+    <button data-target="skills" data-label="Skills" aria-label="Jump to Skills"></button>
+    <button data-target="work" data-label="Projects" aria-label="Jump to Projects"></button>
+    <button data-target="resume" data-label="Experience" aria-label="Jump to Experience"></button>
+    <button data-target="contact" data-label="Contact" aria-label="Jump to Contact"></button>
   </aside>
 
   <!-- Fixed Full-Screen Video Stage -->
@@ -67,7 +67,7 @@
   <main class="overlays">
     <!-- 00: INTRO -->
     <section id="sec-home" class="panel panel-intro">
-      <p class="intro-hi">Hi, I'm</p>
+      <p id="intro-hi" class="intro-hi">Hi, I'm</p>
       <h1 class="intro-name">
         <span id="intro-first">PRADEEP</span>
         <span id="intro-last" class="accent">SAKTHIVEL</span>
@@ -81,7 +81,7 @@
 
     <!-- 01: ABOUT -->
     <section id="sec-about" class="panel panel-glass panel-left">
-      <div id="about-eyebrow" class="eyebrow"></div>
+      <div id="about-eyebrow" class="eyebrow">01 — ABOUT ME</div>
       <h2 id="about-title" class="section-title"></h2>
       <p id="about-bio" class="section-body"></p>
       <div id="about-stats" class="stats-grid"></div>
@@ -89,18 +89,18 @@
 
     <!-- 02: SKILLS (Character opens palm presenting to right) -->
     <section id="sec-skills" class="panel panel-glass panel-skills">
-      <div id="skills-eyebrow" class="eyebrow">02 — SKILLS &amp; STACK</div>
+      <div id="skills-eyebrow" class="eyebrow">02 — SKILLS</div>
       <h2 id="skills-title" class="section-title skills-heading"></h2>
       <div id="skills-list" class="skills-list"></div>
     </section>
 
-    <!-- 03: WORK (Character seated on chair) -->
+    <!-- 03: WORK / PROJECTS (Character seated on chair) -->
     <section id="sec-work" class="panel panel-work">
-      <div id="work-eyebrow" class="eyebrow">03 — SELECTED WORK</div>
+      <div id="work-eyebrow" class="eyebrow">03 — PROJECTS</div>
       <div id="work-cards" class="work-cards"></div>
     </section>
 
-    <!-- 04: RESUME (Character pulls glowing digital card from blazer) -->
+    <!-- 04: WORK EXPERIENCE & RESUME (Character pulls glowing digital card from blazer) -->
     <section id="sec-resume" class="panel panel-resume">
       <div id="resume-card" class="paper-card digital-card">
         <span class="holo-corner tl" aria-hidden="true"></span>
@@ -108,7 +108,7 @@
         <span class="holo-corner bl" aria-hidden="true"></span>
         <span class="holo-corner br" aria-hidden="true"></span>
         <div id="resume-eyebrow" class="paper-eyebrow"></div>
-        <h3 class="paper-heading">EXPERIENCE</h3>
+        <h3 class="paper-heading">WORK EXPERIENCE</h3>
         <div id="resume-exp" class="paper-list"></div>
         <h3 class="paper-heading">EDUCATION</h3>
         <div id="resume-edu" class="paper-list"></div>
@@ -116,7 +116,7 @@
       </div>
     </section>
 
-    <!-- 05: CONTACT (Character waves warmly) -->
+    <!-- 05: CONTACT & REFERENCE (Character waves warmly) -->
     <section id="sec-contact" class="panel panel-glass panel-contact">
       <div id="contact-eyebrow" class="eyebrow"></div>
       <h2 class="contact-headline">
@@ -127,6 +127,7 @@
         <a id="contact-email" class="contact-email" href=""></a>
         <button id="copy-email-btn" class="copy-email-btn" type="button" aria-label="Copy email address">Copy</button>
       </div>
+      <div id="contact-meta" class="contact-meta"></div>
       <div id="contact-links" class="contact-links"></div>
     </section>
   </main>
@@ -139,26 +140,8 @@
   <!-- Scroll Spacer (height set dynamically by app.js) -->
   <div id="scroll-spacer"></div>
 
-  <!-- Firebase SDK -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBRZfeXx1iodsNkUQXZZkMgDDHfKJ_kG-M",
-      authDomain: "d-portfolio-12622.firebaseapp.com",
-      projectId: "d-portfolio-12622",
-      storageBucket: "d-portfolio-12622.firebasestorage.app",
-      messagingSenderId: "651638142717",
-      appId: "1:651638142717:web:59b05112ac734ad0007094",
-      measurementId: "G-JZ7KEDRN4K"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    getAnalytics(app);
-  </script>
-
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="firebase-sync.js"></script>
 </body>
 </html>
