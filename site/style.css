@@ -447,6 +447,16 @@ html, body {
   background: var(--accent);
   opacity: 0.8;
 }
+.skill-chip.has-icon::before {
+  display: none;
+}
+.skill-icon {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
 .panel-skills.visible .skill-chip {
   opacity: 1;
   filter: blur(0);
@@ -528,10 +538,53 @@ html, body {
   letter-spacing: 0.01em;
 }
 .work-desc {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: #cfc7be;
   line-height: 1.46;
   margin: 0;
+}
+.work-block {
+  margin-top: 8px;
+}
+.work-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+.work-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 11px;
+}
+.store-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.74rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.store-btn:hover {
+  border-color: var(--accent);
+  background: rgba(255, 154, 77, 0.12);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+.store-icon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 /* 04: Resume Card (Warm amber obsidian card synced to card-dissolve clip) */
@@ -697,8 +750,33 @@ html, body {
   color: var(--accent);
   background: rgba(255, 154, 77, 0.1);
 }
+.contact-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.contact-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  color: #cfc7bc;
+  text-decoration: none;
+  font-size: 0.78rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 239, 231, 0.09);
+  background: rgba(255, 255, 255, 0.035);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+a.contact-meta-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .contact-links { display: flex; flex-wrap: wrap; gap: 10px; }
 .contact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--text);
   text-decoration: none;
   font-size: 0.82rem;
@@ -707,6 +785,13 @@ html, body {
   border: 1px solid var(--glass-border);
   background: rgba(255, 255, 255, 0.05);
   transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.contact-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 3px;
 }
 .contact-links a:hover {
   border-color: var(--accent);
@@ -804,6 +889,9 @@ html, body {
   .skills-heading { font-size: 1.3rem; margin-bottom: 12px; }
   .skills-list { gap: 6px; }
   .skill-chip { padding: 5px 10px; font-size: 0.72rem; gap: 5px; }
+  .skill-icon { width: 14px; height: 14px; }
+  .store-btn { padding: 5px 10px; font-size: 0.7rem; }
+  .contact-meta-pill { font-size: 0.72rem; padding: 4px 10px; }
   .paper-heading { font-size: 0.96rem; margin: 8px 0 6px; }
   .paper-list { gap: 5px; }
   .paper-item { padding: 5px 9px; }
